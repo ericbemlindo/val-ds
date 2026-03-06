@@ -1,0 +1,204 @@
+local Rayfield = loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
+local TeleportService = game:GetService("TeleportService")
+local VirtualUser = game:GetService("VirtualUser")
+
+local player = Players.LocalPlayer
+
+--------------------------------------------------
+-- SOUND PROTECTOR
+--------------------------------------------------
+
+for _,v in pairs(game:GetDescendants()) do
+    if v:IsA("Sound") then
+        if v.SoundId == nil or v.SoundId == "" then
+            v.SoundId = "rbxassetid://0"
+        end
+    end
+end
+
+game.DescendantAdded:Connect(function(v)
+    if v:IsA("Sound") then
+        task.wait()
+        if v.SoundId == nil or v.SoundId == "" then
+            v.SoundId = "rbxassetid://0"
+        end
+    end
+end)
+
+--------------------------------------------------
+-- WINDOW
+--------------------------------------------------
+
+local Window = Rayfield:CreateWindow({
+   Name = "Nexus Hub",
+   LoadingTitle = "Nexus Loading",
+   LoadingSubtitle = "by Val'd",
+   Theme = "Ocean",
+   ToggleUIKeybind = "F8",
+
+   ConfigurationSaving = {
+      Enabled = true,
+      FileName = "Nexus Hub"
+   },
+
+   KeySystem = true,
+   KeySettings = {
+      Title = "Val'd Keys",
+      Subtitle = "Key System",
+      Note = "Pegue a key com o Nexus",
+      FileName = "Key",
+      SaveKey = true,
+      Key = {"Nexos","Val'd","Adm01","Adm02","Adm03","Adm04","Adm05","Adm06","Adm07","Adm08","Adm09","Adm10"}
+   }
+})
+
+local Tab = Window:CreateTab("Nexus Hub",4483362458)
+
+--------------------------------------------------
+-- AUTO REWARD
+--------------------------------------------------
+
+local isRunning = false
+local currentId = 1
+
+Tab:CreateToggle({
+   Name = "Auto Rewards",
+   CurrentValue = false,
+   Callback = function(Value)
+
+      isRunning = Value
+
+      if isRunning then
+
+         local ClaimReward = ReplicatedStorage
+            :WaitForChild("Packages")
+            :WaitForChild("_Index")
+            :WaitForChild("sleitnick_knit@1.7.0")
+            :WaitForChild("knit")
+            :WaitForChild("Services")
+            :WaitForChild("ChallengeService")
+            :WaitForChild("RF")
+            :WaitForChild("ClaimReward")
+
+         task.spawn(function()
+
+            while isRunning do
+
+               pcall(function()
+                  ClaimReward:InvokeServer(currentId)
+               end)
+
+               currentId += 1
+               task.wait(0.5)
+
+            end
+
+         end)
+
+      end
+
+   end
+})
+
+--------------------------------------------------
+-- FPS BOOST
+--------------------------------------------------
+
+Tab:CreateToggle({
+   Name = "FPS Boost + Anti Texture",
+   CurrentValue = false,
+   Callback = function(Value)
+
+      if Value then
+
+         for _,v in pairs(game:GetDescendants()) do
+
+            if v:IsA("Texture") or v:IsA("Decal") then
+               v:Destroy()
+            end
+
+            if v:IsA("ParticleEmitter") or v:IsA("Trail") then
+               v:Destroy()
+            end
+
+            if v:IsA("BasePart") then
+               v.Material = Enum.Material.Plastic
+               v.Reflectance = 0
+            end
+
+         end
+
+         game.Lighting.GlobalShadows = false
+         game.Lighting.FogEnd = 100000
+
+         settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+
+      end
+
+   end
+})
+
+--------------------------------------------------
+-- REMOVE TEXTURES
+--------------------------------------------------
+
+Tab:CreateButton({
+   Name = "Remove Textures",
+   Callback = function()
+
+      for _,obj in pairs(game:GetDescendants()) do
+
+         if obj:IsA("Texture") or obj:IsA("Decal") then
+            obj:Destroy()
+         end
+
+      end
+
+   end
+})
+
+--------------------------------------------------
+-- ANTI AFK
+--------------------------------------------------
+
+Tab:CreateToggle({
+   Name = "Anti AFK",
+   CurrentValue = false,
+   Callback = function(Value)
+
+      if Value then
+
+         player.Idled:Connect(function()
+
+            VirtualUser:Button2Down(Vector2.new(0,0),workspace.CurrentCamera.CFrame)
+            task.wait(1)
+            VirtualUser:Button2Up(Vector2.new(0,0),workspace.CurrentCamera.CFrame)
+
+         end)
+
+      end
+
+   end
+})
+
+--------------------------------------------------
+-- AUTO RECONNECT
+--------------------------------------------------
+
+Tab:CreateButton({
+   Name = "Auto Reconnect",
+   Callback = function()
+
+      player.OnTeleport:Connect(function(State)
+
+         if State == Enum.TeleportState.Failed then
+            TeleportService:Teleport(game.PlaceId, player)
+         end
+
+      end)
+
+   end
+})
